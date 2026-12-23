@@ -16,7 +16,21 @@ class TestExtractor(unittest.TestCase):
     def test_clean_text_removes_xml_and_extra_whitespace(self):
         raw = "<p>This is   a <b>bold</b> study &amp; analysis.</p>"
         cleaned = clean_text(raw)
-        self.assertEqual(cleaned, "This is a bold study analysis.")
+        self.assertEqual(cleaned, "This is a bold study & analysis.")
+
+    def test_clean_text_handles_escaped_html_tags_and_entities(self):
+        raw_title = (
+            "&lt;i&gt;CAPZA2::MET&lt;/i&gt; Fusion and &lt;i&gt;EGFR&lt;/i&gt; "
+            "&lt;sup&gt;C797S&lt;/sup&gt; (p &lt; 0.05)"
+        )
+        self.assertEqual(
+            clean_text(raw_title),
+            "CAPZA2::MET Fusion and EGFR C797S (p < 0.05)",
+        )
+        self.assertEqual(
+            extract_clinical_metrics("Survival improved (p &lt; 0.001).").p_values,
+            ["p<0.001"],
+        )
 
     def test_clean_text_handles_empty_or_none(self):
         self.assertEqual(clean_text(""), "")

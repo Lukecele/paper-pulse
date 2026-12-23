@@ -4,9 +4,16 @@ Extracts cohort sizes (N), Hazard Ratios (HR), Odds Ratios (OR),
 p-values, 95% Confidence Intervals, and key genomic/oncological targets.
 """
 
+import html
 import re
 from typing import List, Set
 from .models import ExtractedMetrics
+
+_BLOCK_TAG_RE = re.compile(
+    r"</?(?:p|br|div|li|ul|ol|tr|td|th|h[1-6])(?:\s[^>]*)?/?>",
+    re.IGNORECASE,
+)
+_TAG_RE = re.compile(r"</?[a-zA-Z][a-zA-Z0-9:_-]*(?:\s[^>]*)?/?>")
 
 COMMON_GENES_TARGETS = [
     "EGFR", "KRAS", "TP53", "BRAF", "ALK", "ROS1", "MET", "PIK3CA",
@@ -16,11 +23,16 @@ COMMON_GENES_TARGETS = [
 
 
 def clean_text(text: str) -> str:
-    """Strip XML/HTML tags and normalize whitespace."""
+    """Unescape HTML entities, strip XML/HTML tags, and normalize whitespace."""
     if not text:
         return ""
-    text = re.sub(r"<[^>]+>", "", text)
-    text = re.sub(r"&[a-zA-Z]+;", " ", text)
+    for _ in range(2):
+        unescaped = html.unescape(text)
+        if unescaped == text:
+            break
+        text = unescaped
+    text = _BLOCK_TAG_RE.sub(" ", text)
+    text = _TAG_RE.sub("", text)
     return " ".join(text.split())
 
 
