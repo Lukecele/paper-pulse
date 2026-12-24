@@ -7,6 +7,7 @@
   <img src="https://img.shields.io/badge/license-MIT-green.svg?style=flat-square" alt="License">
   <img src="https://img.shields.io/badge/dependencies-zero-success.svg?style=flat-square" alt="Zero Dependencies">
   <img src="https://img.shields.io/badge/Europe_PMC-PubMed_%2B_bioRxiv_%2B_medRxiv-orange.svg?style=flat-square" alt="Sources">
+  <a href="https://apify.com/accessguard-eaa/paper-pulse-apify"><img src="https://img.shields.io/badge/Apify_Store-Run_in_Cloud-00a67e.svg?style=flat-square&logo=apify&logoColor=white" alt="Run on Apify"></a>
 </p>
 
 <p align="center">
@@ -21,6 +22,14 @@
 │ 👉 https://github.com/Lukecele/paper-pulse                             │
 └────────────────────────────────────────────────────────────────────────┘
 ```
+
+---
+
+## ☁️ Run in the Cloud (Apify Store — Zero Setup)
+
+Don't want to run Python locally or want scheduled API / JSON exports? Use **[Paper Pulse on Apify Store](https://apify.com/accessguard-eaa/paper-pulse-apify)** (pay-per-result, ready for webhooks & n8n/Make automation):
+- Live Example 1: **[EGFR Resistance — PubMed & Preprint Clinical Metrics](https://apify.com/accessguard-eaa/paper-pulse-apify/examples/egfr-resistance-pubmed-metrics)**
+- Live Example 2: **[ctDNA & MRD — Latest bioRxiv & medRxiv Preprints](https://apify.com/accessguard-eaa/paper-pulse-apify/examples/ctdna-mrd-preprints-biorxiv-medrxiv)**
 
 ---
 
