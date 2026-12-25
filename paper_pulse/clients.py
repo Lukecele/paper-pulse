@@ -3,9 +3,11 @@ Unified literature client connecting to Europe PMC API (PubMed + bioRxiv + medRx
 and NCBI E-utilities.
 """
 
+import urllib.error
 import urllib.request
 import urllib.parse
 import json
+import time
 from datetime import datetime, timedelta
 from typing import List, Optional
 from .models import Paper
@@ -49,11 +51,27 @@ def search_literature(
         }
     )
 
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            data = json.loads(resp.read().decode("utf-8", errors="ignore"))
-    except Exception as e:
-        raise RuntimeError(f"Literature query failed: {e}")
+    last_err: Optional[Exception] = None
+    data = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+                break
+        except urllib.error.HTTPError as e:
+            last_err = e
+            if e.code in {429, 500, 502, 503, 504} and attempt < 2:
+                time.sleep(1.0 * (attempt + 1))
+                continue
+            raise RuntimeError(f"Literature query failed: {e}") from e
+        except Exception as e:
+            last_err = e
+            if attempt < 2:
+                time.sleep(1.0 * (attempt + 1))
+                continue
+            raise RuntimeError(f"Literature query failed: {e}") from e
+    if data is None:
+        raise RuntimeError(f"Literature query failed: {last_err}")
 
     results = data.get("resultList", {}).get("result", [])
     papers: List[Paper] = []
